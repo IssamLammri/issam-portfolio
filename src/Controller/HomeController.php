@@ -9,25 +9,38 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 class HomeController extends AbstractController
 {
-    #[Route('/', name: 'app_home')]
-    public function index(Request $request, EntityManagerInterface $entityManager): Response
+    #[Route('/', name: 'app_home', methods: ['GET'])]
+    public function index(Request $request): Response
     {
-        $contact = new Contact();
-        $form = $this->createForm(ContactType::class, $contact);
-        $form->handleRequest($request);
+        $languages = ['fr', 'en'];
+        $language = $request->cookies->get('portfolio_lang');
+        if (!in_array($language, $languages, true)) {
+            $language = $request->getPreferredLanguage($languages);
+        }
 
-        return $this->render('home/index.html.twig', [
-            'controller_name' => 'HomeController',
-            'form' => $form,
-            'current_date' => date('j F, Y'),
-        ]);
+        $query = $request->getQueryString();
+        $response = $this->redirect('/'.$language.'/'.($query ? '?'.$query : ''));
+        $response->setVary(['Cookie', 'Accept-Language']);
+        $response->setPrivate();
+
+        return $response;
     }
 
-    #[Route('/contact-me', name: 'contact_me')]
+    #[Route('/contact-token', name: 'contact_token', methods: ['GET'])]
+    public function contactToken(CsrfTokenManagerInterface $tokens): Response
+    {
+        return $this->json(
+            ['token' => $tokens->getToken('contact')->getValue()],
+            headers: ['Cache-Control' => 'private, no-store']
+        );
+    }
+
+    #[Route('/contact-me', name: 'contact_me', methods: ['POST'])]
     public function contactMe(Request $request, EntityManagerInterface $entityManager): Response
     {
         $contact = new Contact();

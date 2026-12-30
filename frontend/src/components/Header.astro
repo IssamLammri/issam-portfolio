@@ -1,0 +1,95 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Globe from '@lucide/astro/icons/globe';
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+import Menu from '@lucide/astro/icons/menu';
+import X from '@lucide/astro/icons/x';
+import { copy, languages, type Lang } from '../data/profile';
+
+interface Props { lang: Lang; alternate: string; page: string; }
+const { lang, alternate, page } = Astro.props;
+const t = copy[lang];
+const home = `/${lang}/`;
+const anchors = ['accueil', 'expertises', 'parcours', 'projets', 'blog'];
+const current = page === 'home' ? anchors[0] : page === '404' ? '' : 'blog';
+---
+<header>
+  <div class="wrap header-inner">
+    <a class="brand" href={home} aria-label={t.footer}>
+      <img width="43" height="38" src="/monogramme.svg" alt="" />
+      Issam Lammri
+    </a>
+    <nav id="navigation" aria-label={lang === 'fr' ? 'Navigation principale' : 'Main navigation'}>
+      {anchors.map((anchor, index) => (
+        <a href={anchor === 'blog' ? home + 'blog/' : home + '#' + anchor} data-section={anchor}
+           aria-current={anchor === current ? 'page' : undefined}>
+          {t.nav[index]}
+        </a>
+      ))}
+    </nav>
+    <div class="header-actions">
+      <details class="locale">
+        <summary aria-label={lang === 'fr' ? 'Choisir la langue' : 'Choose language'}>
+          <Globe size={18} /> {lang.toUpperCase()} <ChevronDown size={15} />
+        </summary>
+        <div class="locale-list">
+          {languages.map((code) => <a href={code === lang ? Astro.url.pathname : alternate} lang={code}
+            hreflang={code} aria-current={code === lang ? 'true' : undefined}>{copy[code].langName}</a>)}
+        </div>
+      </details>
+      <a class="button primary contact-link" href={home + '#contact'}>{t.contact}<ArrowUpRight size={20} /></a>
+      <button id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation">
+        <Menu size={25} /><X size={25} />
+      </button>
+    </div>
+  </div>
+</header>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('#nav-toggle')!;
+  const nav = document.querySelector('nav')!;
+  const locale = document.querySelector<HTMLDetailsElement>('.locale')!;
+  const links = nav.querySelectorAll('a');
+
+  function setMenu(open: boolean) {
+    toggle.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('open', open);
+  }
+
+  toggle.onclick = () => setMenu(!nav.classList.contains('open'));
+  document.addEventListener('click', (event) => {
+    const target = event.target as Node;
+    if (!toggle.contains(target)) setMenu(false);
+    if (!locale.contains(target)) locale.open = false;
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    if (locale.open) {
+      locale.open = false;
+      locale.querySelector('summary')?.focus();
+    }
+    if (nav.classList.contains('open')) {
+      setMenu(false);
+      toggle.focus();
+    }
+  });
+  locale.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => {
+      link.hash = location.hash;
+      document.cookie = 'portfolio_lang=' + link.lang + '; Path=/; Max-Age=31536000; SameSite=Lax';
+      locale.open = false;
+    });
+  });
+  if (document.getElementById('accueil')) {
+    const sections = document.querySelectorAll('main > section[id]');
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        for (const link of links) {
+          if (link.dataset.section === entry.target.id) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+      }
+    }, { rootMargin: '-15% 0px -65% 0px' });
+    sections.forEach(section => observer.observe(section));
+  }
+</script>

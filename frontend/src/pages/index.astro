@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Issam Lammri</title>
+    <link rel="alternate" hreflang="fr" href={new URL('/fr/', Astro.site)} />
+    <link rel="alternate" hreflang="en" href={new URL('/en/', Astro.site)} />
+    <script is:inline>
+      const saved = document.cookie.match(/(?:^|;\s*)portfolio_lang=(fr|en)(?:;|$)/)?.[1];
+      const languages = navigator.languages || [navigator.language];
+      const lang = saved || languages.map(l => l.split('-')[0]).find(l => l === 'fr' || l === 'en') || 'fr';
+      location.replace('/' + lang + '/' + location.search + location.hash);
+    </script>
+    <noscript><meta http-equiv="refresh" content="0;url=/fr/" /></noscript>
+  </head>
+  <body><a href="/fr/">Français</a> · <a href="/en/" lang="en">English</a></body>
+</html>

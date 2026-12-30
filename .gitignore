@@ -3,10 +3,16 @@
 /.env.local
 /.env.local.php
 /.env.*.local
+/deploy.log
 /config/secrets/prod/prod.decrypt.private.php
+/config/reference.php
 /public/bundles/
 /var/
 /vendor/
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.astro/
+/frontend/.env*
 /.idea/
 ###< symfony/framework-bundle ###
 

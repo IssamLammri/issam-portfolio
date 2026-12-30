@@ -1,0 +1,11 @@
+---
+import Site from '../layouts/Site.astro';
+---
+<Site page="404" lang="fr">
+  <div class="wrap block">
+    <h1>404<span>.</span></h1>
+    <p>Page introuvable. <a href="/fr/">Retour à l’accueil</a></p>
+    <p lang="en">Page not found. <a href="/en/">Back to the homepage</a></p>
+  </div>
+</Site>
+<style>p { margin-top: 20px; } a { color: var(--blue); text-decoration: underline; }</style>

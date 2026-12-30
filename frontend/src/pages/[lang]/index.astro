@@ -1,0 +1,40 @@
+---
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import Site from '../../layouts/Site.astro';
+import Hero from '../../components/Hero.astro';
+import Expertise from '../../components/Expertise.astro';
+import Career from '../../components/Career.astro';
+import Projects from '../../components/Projects.astro';
+import Posts from '../../components/Posts.astro';
+import Contact from '../../components/Contact.astro';
+import { languages, copy } from '../../data/profile';
+
+export function getStaticPaths() {
+  return languages.map(lang => ({ params: { lang } }));
+}
+const { lang } = Astro.params;
+const t = copy[lang];
+---
+<Site lang={lang} page="home">
+  <Hero lang={lang} />
+  <Expertise lang={lang} />
+  <Career lang={lang} />
+  <Projects lang={lang} />
+  <section id="blog">
+    <div class="wrap block">
+      <div class="blog-heading">
+        <h2>{t.recent}<span>.</span></h2>
+        <a href={`/${lang}/blog/`}>{t.all}<ArrowRight size={18} /></a>
+      </div>
+      <Posts lang={lang} limit={2} />
+    </div>
+  </section>
+  <Contact lang={lang} />
+</Site>
+<style>
+  #blog { background: var(--mist); }
+  .blog-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 30px; }
+  h2 { margin: 0; }
+  .blog-heading a { display: flex; align-items: center; min-height: 44px; gap: 10px; color: var(--blue); font-weight: 650; }
+  .blog-heading a:hover { text-decoration: underline; }
+</style>

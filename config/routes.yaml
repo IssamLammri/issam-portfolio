@@ -1,5 +1,4 @@
-controllers:
-    resource:
-        path: ../src/Controller/
-        namespace: App\Controller
+# Only the locale redirect and contact form use Symfony. Astro serves the blog.
+portfolio:
+    resource: ../src/Controller/HomeController.php
     type: attribute

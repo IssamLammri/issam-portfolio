@@ -1,0 +1,85 @@
+---
+import Send from '@lucide/astro/icons/send';
+import { profile, type Lang } from '../data/profile';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = lang === 'fr' ? {
+  heading: 'Parlons de votre projet', prompt: 'Une question technique, une idée ou une opportunité professionnelle ? Écrivez-moi ici ou par e-mail.',
+  name: 'Nom et prénom', email: 'Adresse e-mail', subject: 'Objet', message: 'Votre message',
+  send: 'Envoyer le message', sent: 'Merci, votre message a bien été enregistré.',
+  error: 'Le message n’a pas pu être envoyé. Réessayez ou contactez-moi par e-mail.',
+  sending: 'Envoi en cours…',
+} : {
+  heading: 'Let’s talk about your project', prompt: 'A technical question, an idea or a job opportunity? Send me a message here or by email.',
+  name: 'Full name', email: 'Email address', subject: 'Subject', message: 'Your message',
+  send: 'Send message', sent: 'Thank you, your message has been received.',
+  error: 'The message could not be sent. Please try again or email me directly.',
+  sending: 'Sending…',
+};
+---
+<section id="contact">
+  <div class="wrap block">
+    <div>
+      <h2>{t.heading}<span>.</span></h2>
+      <p>{t.prompt}</p>
+      <a href={'mailto:' + profile.email}>{profile.email}</a>
+    </div>
+    <form method="post" action="/contact-me" data-error={t.error} data-sent={t.sent} data-sending={t.sending}>
+      <label>{t.name}<input autocomplete="name" name="contact[fullName]" required maxlength="150" pattern=".*\S.*" /></label>
+      <label>{t.email}<input type="email" name="contact[email]" autocomplete="email" required maxlength="254" /></label>
+      <label class="wide">{t.subject}<input name="contact[subject]" required maxlength="200" pattern=".*\S.*" /></label>
+      <label class="wide">{t.message}<textarea rows="4" name="contact[message]" maxlength="5000" required></textarea></label>
+      <div class="wide response">
+        <button type="submit" class="button primary">{t.send}<Send size={17} /></button>
+        <output role="status"></output>
+      </div>
+    </form>
+  </div>
+</section>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#contact form')!;
+  const status = form.querySelector('output')!;
+  const button = form.querySelector('button')!;
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (button.disabled) return;
+    button.disabled = true;
+    status.classList.remove('error');
+    status.textContent = form.dataset.sending!;
+    try {
+      const data = new FormData(form);
+      const token = await fetch('/contact-token', { cache: 'no-store' });
+      if (!token.ok) throw new Error();
+      data.set('contact[_token]', (await token.json()).token);
+      const response = await fetch(form.action, { method: 'POST', body: data });
+      if (!response.ok || !(await response.json()).success) throw new Error();
+      form.reset();
+      status.textContent = form.dataset.sent!;
+    } catch {
+      status.classList.add('error');
+      status.textContent = form.dataset.error!;
+    } finally {
+      button.disabled = false;
+    }
+  };
+</script>
+<style>
+  section { background: linear-gradient(110deg, #f8fbff, #e6f3ff); }
+  .block { display: grid; grid-template-columns: 36% 1fr; gap: 12%; }
+  h2 { text-wrap: balance; margin-bottom: 20px; }
+  p { color: var(--muted); line-height: 1.65; margin-bottom: 22px; }
+  a { color: var(--blue); font-weight: 650; }
+  a:hover { text-decoration: underline; }
+  form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  label { font-size: .94rem; font-weight: 600; }
+  input, textarea { font-size: 1rem; display: block; width: 100%; background: white; border: 1px solid #c9d8e9; margin-top: 7px; padding: 12px; font-weight: 400; border-radius: 10px; }
+  textarea { resize: vertical; }
+  .wide { grid-column: 1/-1; }
+  .response { display: flex; align-items: center; gap: 16px; }
+  button { flex-shrink: 0; }
+  output { color: #00684a; }
+  output.error { color: #aa2633; }
+  @media (max-width: 950px) { .block { gap: 6%; grid-template-columns: 34% 1fr; } }
+  @media (max-width: 760px) { .block { display: block; } form { margin-top: 30px; } .response { flex-wrap: wrap; } }
+  @media (max-width: 530px) { form { grid-template-columns: 1fr; } }
+</style>

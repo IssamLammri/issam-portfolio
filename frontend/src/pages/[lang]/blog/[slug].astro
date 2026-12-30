@@ -1,0 +1,49 @@
+---
+import { render } from 'astro:content';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import Site from '../../../layouts/Site.astro';
+import { copy, localDate, type Lang } from '../../../data/profile';
+import { publishedPosts } from '../../../data/posts';
+export async function getStaticPaths() {
+  const posts = await publishedPosts();
+  return posts.map((post) => {
+    const [lang, slug] = post.id.split('/');
+    const translation = posts.find(other => !other.id.startsWith(lang + '/') && other.data.translationKey === post.data.translationKey);
+    return { params: { lang: lang as Lang, slug }, props: { post, translation } };
+  });
+}
+const { lang } = Astro.params;
+const { post, translation } = Astro.props;
+const { Content } = await render(post);
+const t = copy[lang];
+---
+<Site lang={lang} page="article" post={post} translation={translation}>
+  <article class="wrap block">
+    <a class="back" href={`/${lang}/blog/`}><ArrowLeft size={18} />{t.back}</a>
+    <p class="topic">{post.data.topic}</p>
+    <h1>{post.data.title}</h1>
+    <div class="byline">
+      <a href={`/${lang}/`}><img src="/issam-lammri-640.webp" alt="" width="44" height="44"/>Issam Lammri</a>
+      <time datetime={post.data.date.toISOString()}>{localDate(post.data.date, lang)}</time>
+    </div>
+    <div class="prose"><Content /></div>
+    <a class="back" href={`/${lang}/blog/`}><ArrowLeft size={18} />{t.back}</a>
+  </article>
+</Site>
+<style>
+  article { max-width: 740px; padding-top: 48px; }
+  .back, .byline a, .byline { display: flex; align-items: center; gap: 10px; font-weight: 600; width: fit-content; }
+  .back { min-height: 44px; }
+  .back:hover, .byline a:hover { color: var(--blue); }
+  .topic { margin-top: 40px; font-weight: 650; color: var(--blue); }
+  h1 { font-size: clamp(2.2rem,4vw,3.8rem); margin: 12px 0 24px; text-wrap: balance; }
+  .byline { gap: 20px; flex-wrap: wrap; }
+  .byline img { border-radius: 50%; object-fit: cover; background: #dfedff; }
+  time { font-weight: 400; color: var(--muted); }
+  .prose { padding-block: 24px; margin: 30px 0; border-block: 1px solid var(--border); color: #2e405b; font-size: 1.135rem; line-height: 1.78; }
+  .prose :global(h2) { font-size: clamp(1.5rem, 2.4vw, 1.9rem); margin: 40px 0 14px; }
+  .prose :global(p) { margin: 18px 0; }
+  .prose :global(a) { color: var(--blue); text-decoration: underline; }
+  .prose :global(img) { max-width: 100%; height: auto; }
+  .prose :global(pre) { overflow-x: auto; padding: 16px; border-radius: 10px; }
+</style>

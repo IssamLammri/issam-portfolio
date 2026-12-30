@@ -1,0 +1,78 @@
+---
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+import Briefcase from '@lucide/astro/icons/briefcase-business';
+import GraduationCap from '@lucide/astro/icons/graduation-cap';
+import Award from '@lucide/astro/icons/award';
+import { copy, type Lang } from '../data/profile';
+import { experiences, education, certifications } from '../data/work';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = copy[lang];
+const groups = [
+  { icon: Briefcase, items: experiences.map((item) => ({
+    date: item[lang][0], title: item[lang][1], company: item.company + ' · ' + item.location, text: item[lang][2],
+  })) },
+  ...[education, certifications].map((group, i) => ({
+    icon: i === 0 ? GraduationCap : Award,
+    items: group.map((item) => ({ date: item.date, title: item[lang], company: item.school, text: '' })),
+  })),
+];
+---
+<section class="career" id="parcours">
+  <div class="wrap block">
+    <div class="career-intro">
+      <h2>{t.career}<span>.</span></h2>
+      <div class="career-portrait">
+        <img src="/issam-lammri-grenoble.webp" width="800" height="715" loading="lazy"
+          alt={lang === 'fr' ? 'Issam Lammri, développeur full stack et Scrum Master' : 'Issam Lammri, full-stack developer and Scrum Master'} />
+      </div>
+    </div>
+    <div class="career-groups">
+      {groups.map(({ icon: Icon, items }, index) => (
+        <details open={index === 0}>
+          <summary><Icon size={24} /><h3>{t.categories[index]}</h3><ChevronDown class="indicator" size={23} /></summary>
+          <div class="timeline">
+            {items.map(({ date, title, company, text }) => (
+              <div class="moment">
+                <div class="date">{date}</div>
+                <div>
+                  <h4>{title}</h4>
+                  <strong>{company}</strong>
+                  {text && <p>{text}</p>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .career { background: var(--mist); }
+  .block { display: grid; grid-template-columns: 32% 1fr; gap: 24px; }
+  .career-portrait { position: relative; width: 82%; max-width: 290px; aspect-ratio: 1; background: linear-gradient(145deg, #c2e0ff, #eaf3ff); border-radius: 50%; overflow: hidden; }
+  .career-portrait img { position: absolute; width: 131%; height: auto; bottom: -3%; left: -12%; }
+  .career-groups { border-block: 1px solid var(--border); }
+  details + details { border-top: 1px solid var(--border); }
+  summary { display: flex; align-items: center; gap: 14px; padding-block: 23px; color: var(--blue); }
+  summary :global(.indicator) { margin-left: auto; color: var(--ink); }
+  .moment { display: grid; grid-template-columns: 32% 1fr; padding: 17px 0 17px 25px; position: relative; }
+  .moment::before { content: ''; width: 8px; height: 8px; background: var(--blue); border-radius: 50%; position: absolute; top: 25px; left: 8px; z-index: 1; }
+  .moment:not(:last-child)::after { content: ''; position: absolute; top: 28px; bottom: -25px; left: 11px; width: 2px; background: #d7e6fb; }
+  .date { color: var(--muted); font-size: .9rem; line-height: 1.6; padding-right: 12px; }
+  .timeline { margin-bottom: 15px; }
+  h4 { font-size: 1.13rem; }
+  strong { display: block; margin: 5px 0; font-weight: 600; color: var(--blue); }
+  p { color: var(--muted); font-size: .97rem; line-height: 1.65; }
+  @media(max-width: 970px) {
+    .block { display: block; }
+    .career-intro { display: flex; align-items: center; gap: 12px; justify-content: space-between; margin-bottom: 24px; }
+    .career-portrait { width: 85px; }
+    h2 { margin: 0; }
+  }
+  @media(max-width: 650px) {
+    .moment { grid-template-columns: 1fr; gap: 5px; padding-left: 28px; }
+    .date { font-size: .84rem; }
+  }
+</style>

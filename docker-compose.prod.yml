@@ -1,0 +1,10 @@
+services:
+  app:
+    restart: unless-stopped
+    environment:
+      APP_SECRET: ${PORTFOLIO_APP_SECRET:?Set PORTFOLIO_APP_SECRET}
+      DATABASE_URL: "mysql://portfolio:${PORTFOLIO_DB_PASSWORD:?Set PORTFOLIO_DB_PASSWORD}@database:3306/portfolio?serverVersion=8.4.0&charset=utf8mb4"
+  database:
+    restart: unless-stopped
+    environment:
+      MYSQL_PASSWORD: ${PORTFOLIO_DB_PASSWORD:?Set PORTFOLIO_DB_PASSWORD}
